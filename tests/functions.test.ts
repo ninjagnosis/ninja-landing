@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { onRequestPost as connect } from '../functions/api/connect';
 import { onRequestPost as contact } from '../functions/api/contact';
 import { onRequestPost as subscribe } from '../functions/api/subscribe';
 
@@ -62,5 +63,27 @@ describe('POST /api/subscribe', () => {
   it('rejects a bad address', async () => {
     vi.stubGlobal('fetch', vi.fn());
     expect((await call(subscribe, { email: 'x' })).status).toBe(400);
+  });
+});
+
+describe('POST /api/connect', () => {
+  const application = { email: 'ram@example.com', fullName: 'Ram Adhikari', organisation: 'Everest IT', phone: '+977 9800000000', pan: '601234567', address: 'Ghorahi, Dang', area: 'Dang and Banke', sector: 'it', website: '' };
+  it('forwards the application to DCM with every answer', async () => {
+    const f = vi.fn().mockResolvedValue(new Response('{}'));
+    vi.stubGlobal('fetch', f);
+    expect((await call(connect, application)).status).toBe(200);
+    const sent = JSON.parse(f.mock.calls[0][1].body);
+    expect(sent).toMatchObject({ full_name: 'Ram Adhikari', email: 'ram@example.com', phone_number: '+977 9800000000' });
+    for (const v of ['Everest IT', '601234567', 'Ghorahi, Dang', 'Dang and Banke', 'नेटवर्किङ']) expect(sent.message).toContain(v);
+  });
+  it('rejects missing fields and unknown sectors', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    expect((await call(connect, { ...application, pan: '' })).status).toBe(400);
+    expect((await call(connect, { ...application, sector: 'x' })).status).toBe(400);
+    expect((await call(connect, 'null')).status).toBe(400);
+  });
+  it('returns 502 when DCM rejects', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('no', { status: 500 })));
+    expect((await call(connect, application)).status).toBe(502);
   });
 });

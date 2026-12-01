@@ -67,6 +67,7 @@ export const kit: SiteKit = {
       { href: '/blog', label: 'Blog' },
       { href: '/careers', label: 'Careers' },
       { href: '/contact', label: 'Contact' },
+      { href: '/work-with-us', label: 'Work with us' },
     ],
     action: { href: '/contact', label: 'Contact us' },
     mobileLinks: [
@@ -95,6 +96,7 @@ export const kit: SiteKit = {
       { slug: 'careers', title: 'Careers' },
       { slug: 'media', title: 'ASOCIO Digital Government Award 2025' },
       { slug: 'contact', title: 'Contact Ninja Infosys LLC' },
+      { slug: 'work-with-us', title: 'Work with us' },
       { slug: 'products', title: 'Products' },
       { slug: 'blog', title: 'Ninja Infosys blog' },
       { slug: 'terms', title: 'Terms of service' },

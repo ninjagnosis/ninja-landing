@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import siteKit from '@ninjainfosys/site-kit/integration';
+import devApi from './scripts/dev-api.mjs';
 
 // Static build, no trailing slashes. The sitemap is written after the build
 // from dist/ (site-kit sitemap). The four form endpoints are Cloudflare
@@ -14,6 +15,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   compressHTML: true,
   vite: {
+    plugins: [devApi()],
     server: { allowedHosts: true },
   },
 });

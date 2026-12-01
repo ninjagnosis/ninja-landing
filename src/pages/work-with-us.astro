@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Landmark from '@lucide/astro/icons/landmark';
+import Signature from '@lucide/astro/icons/signature';
+import Headset from '@lucide/astro/icons/headset';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Video from '@lucide/astro/icons/video';
+import Phone from '@lucide/astro/icons/phone';
+import Mail from '@lucide/astro/icons/mail';
+import ConnectForm from '../components/forms/ConnectForm.astro';
+import { products } from '../data/products';
+import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL } from '../config/site';
+import { breadcrumbJsonLd } from '../lib/seo';
+
+const icons: Record<string, typeof Landmark> = { eshasan: Landmark, epahichan: Signature, airfone: Headset, lunaiot: MapPin, lunacam: Video };
+---
+<Base
+  title="Work with Ninja Infosys LLC: dealers and partners"
+  description="Apply to work with Ninja Infosys LLC as a dealer or partner in Nepal. Send your organisation details, working area and main sector through the form."
+  path="/work-with-us"
+  jsonLd={[breadcrumbJsonLd([{ name: 'Work with us', path: '/work-with-us' }])]}
+>
+  <section class="section surface">
+    <div class="wrap">
+      <h1 class="hidden-title">Work with us</h1>
+      <div class="layout">
+        <div class="panel main"><ConnectForm /></div>
+        <aside>
+          <div class="panel">
+            <h2>Ninja Infosys Products</h2>
+            <p class="intro">Solutions our authorized dealers and partners deliver across Nepal.</p>
+            <ul class="items">
+              {products.map((p) => {
+                const Icon = icons[p.slug];
+                return (
+                  <li>
+                    {Icon && <Icon size={22} stroke-width={1.75} aria-hidden="true" />}
+                    <div><a href={`/products/${p.slug}`}>{p.name}</a><p>{p.short}</p></div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <div class="panel">
+            <div lang="ne">
+              <h2>सहकार्य तथा सोधपुछ</h2>
+              <p class="intro">फारम भर्न वा साझेदारी सम्बन्धी थप जानकारीका लागि सिधै सम्पर्क गर्नुहोस्।</p>
+            </div>
+            <ul class="items ways">
+              <li><Phone size={20} aria-hidden="true" /><a href={CONTACT_PHONE_TEL}>{CONTACT_PHONE_DISPLAY}</a></li>
+              <li><Mail size={20} aria-hidden="true" /><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* The title is not shown, but is kept for screen readers, search engines and pnpm check. */
+  .hidden-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .section { padding-top: var(--space-7); }
+  .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-7); align-items: start; }
+  aside { display: grid; gap: var(--space-5); }
+  .panel { background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--space-5); }
+  .main { padding: var(--space-7); }
+  aside h2 { font-size: 1.25rem; margin-bottom: var(--space-2); }
+  .intro { font-size: 15px; color: var(--ink-muted); }
+  .items { list-style: none; margin: var(--space-4) 0 0; padding: var(--space-5) 0 0; border-top: 1px solid var(--line); display: grid; gap: var(--space-5); }
+  .items li { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .items :global(svg) { color: var(--link); flex: none; margin-top: 2px; }
+  .items a { font-family: var(--font-display); font-weight: 600; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .items a:hover { color: var(--link); text-decoration: underline; }
+  .items p { font-size: 15px; color: var(--ink-muted); }
+  .ways { border-top: 0; padding-top: 0; gap: var(--space-3); }
+  @media (max-width: 959px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 599px) { .main { padding: var(--space-4); } }
+</style>
