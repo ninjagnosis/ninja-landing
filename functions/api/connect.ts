@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: POST /api/connect
 // The dealer and partner application on /work-with-us. DCM has only name, email,
 // phone and message, so the other answers are written into the message.
-import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../src/data/sectors';
+import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA, BUSINESS_TYPE } from '../../src/data/sectors';
 
 interface Env {
   DCM_API_URL?: string;
@@ -32,9 +32,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const phone = str(raw.phone, 20);
   const pan = str(raw.pan, 20);
   const address = str(raw.address, 200);
+  const businessType = BUSINESS_TYPE.find((o) => o.id === raw.businessType);
   const area = str(raw.area, 200);
   const pick = (list: { id: string; title: string }[], v: unknown) => list.find((o) => o.id === v);
-  const sector = pick(SECTORS, raw.sector);
+  const sectorIds = Array.isArray(raw.sector) ? raw.sector : [];
   const sectorOther = str(raw.sectorOther, 100);
   const network = pick(NETWORK, raw.network);
   const years = pick(YEARS, raw.years);
@@ -47,10 +48,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const manpower = str(raw.manpower, 6);
   const supportStaff = str(raw.supportStaff, 6);
   const motivation = str(raw.motivation, 1500);
-  const sectorText = raw.sector === 'other' ? sectorOther : sector?.title;
+  const sectorText = [
+    ...SECTORS.filter((x) => sectorIds.includes(x.id)).map((x) => x.title),
+    ...(sectorIds.includes('other') && sectorOther ? [sectorOther] : []),
+  ].join(', ');
   const number = /^\d{1,6}$/;
   if (
-    !EMAIL.test(email) || !fullName || !organisation || !phone || !pan || !address || !area ||
+    !EMAIL.test(email) || !fullName || !organisation || !phone || !pan || !address || !businessType || !area ||
     !sectorText || !network || !years || !skills.length || !soldBefore || !infra ||
     !number.test(manpower) || !number.test(supportStaff) || !motivation
   ) {
@@ -66,6 +70,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     '## 1. Personal and organisation details',
     `Organisation / business name: ${organisation}`,
     `Business registration / PAN / VAT number: ${pan}`,
+    `Business type: ${businessType.title}`,
     `Office address (province, district, municipality): ${address}`,
     '',
     '## 2. Working area and network',

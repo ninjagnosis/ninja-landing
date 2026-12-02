@@ -67,7 +67,7 @@ describe('POST /api/subscribe', () => {
 });
 
 describe('POST /api/connect', () => {
-  const application = { email: 'ram@example.com', fullName: 'Ram Adhikari', organisation: 'Everest IT', phone: '+977 9800000000', pan: '601234567', address: 'Ghorahi, Dang', area: 'Dang and Banke', sector: 'corporate', network: 'strong', years: '3-5', skills: ['hardware', 'other'], skillsOther: 'CCTV', soldBefore: 'yes', salesDetails: 'ERP to a bank', manpower: '8', supportStaff: '3', infra: 'yes', motivation: 'Target 20 sales', website: '' };
+  const application = { email: 'ram@example.com', fullName: 'Ram Adhikari', organisation: 'Everest IT', phone: '+977 9800000000', pan: '601234567', businessType: 'partnership', address: 'Ghorahi, Dang', area: 'Dang and Banke', sector: ['corporate', 'other'], sectorOther: 'Media', network: 'strong', years: '3-5', skills: ['hardware', 'other'], skillsOther: 'CCTV', soldBefore: 'yes', salesDetails: 'ERP to a bank', manpower: '8', supportStaff: '3', infra: 'yes', motivation: 'Target 20 sales', website: '' };
   it('forwards the application to DCM with every answer', async () => {
     const f = vi.fn().mockResolvedValue(new Response('{}'));
     vi.stubGlobal('fetch', f);
@@ -79,7 +79,8 @@ describe('POST /api/connect', () => {
   it('rejects missing fields and unknown sectors', async () => {
     vi.stubGlobal('fetch', vi.fn());
     expect((await call(connect, { ...application, pan: '' })).status).toBe(400);
-    expect((await call(connect, { ...application, sector: 'x' })).status).toBe(400);
+    expect((await call(connect, { ...application, businessType: 'x' })).status).toBe(400);
+    expect((await call(connect, { ...application, sector: ['x'] })).status).toBe(400);
     expect((await call(connect, 'null')).status).toBe(400);
   });
   it('returns 502 when DCM rejects', async () => {

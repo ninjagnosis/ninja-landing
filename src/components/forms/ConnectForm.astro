@@ -2,7 +2,7 @@
 // The application form on /work-with-us. Posts JSON to /api/connect (functions/api/connect.ts). The browser checks the
 // required fields. The honeypot field is hidden from people.
 import Send from '@lucide/astro/icons/send';
-import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../data/sectors';
+import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA, BUSINESS_TYPE } from '../../data/sectors';
 ---
 <form class="form" id="connect-form" lang="en" novalidate>
   <ol class="progress" aria-label="Application steps">
@@ -22,6 +22,12 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../data/
     <label><span>Business registration / PAN / VAT number <b>*</b></span><input name="pan" required maxlength="20" placeholder="e.g. 601234567" /></label>
   </div>
   <label><span>Permanent / office address (province, district, municipality) <b>*</b></span><input name="address" autocomplete="street-address" required maxlength="200" placeholder="e.g. Lumbini Province, Dang District, Ghorahi Sub-Metropolitan City" /></label>
+  <label><span>Is the business single or with partnership? <b>*</b></span>
+    <select name="businessType" required>
+      <option value="" disabled selected>Select an option</option>
+      {BUSINESS_TYPE.map((b) => <option value={b.id}>{b.title}</option>)}
+    </select>
+  </label>
 
     </div>
   <div class="step" data-step="1">
@@ -31,9 +37,9 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../data/
     <legend>Which sector are you mainly connected with or comfortable working in? <b>*</b></legend>
     <div class="choices">
       {SECTORS.map((s) => (
-        <label class="choice"><input type="radio" name="sector" value={s.id} required /><span>{s.title}</span></label>
+        <label class="choice"><input type="checkbox" name="sector" value={s.id} /><span>{s.title}</span></label>
       ))}
-      <label class="choice"><input type="radio" name="sector" value="other" required /><span>Other:</span><input class="inline" name="sectorOther" maxlength="100" aria-label="Other sector" /></label>
+      <label class="choice"><input type="checkbox" name="sector" value="other" /><span>Other:</span><input class="inline" name="sectorOther" maxlength="100" aria-label="Other sector" /></label>
     </div>
   </fieldset>
   <fieldset>
@@ -101,6 +107,10 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../data/
   </div>
 </form>
 <div class="toast" role="status" aria-live="polite" hidden>
+  <span class="toast-icon" aria-hidden="true">
+    <svg class="icon-ok" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    <svg class="icon-error" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </span>
   <p class="toast-text"></p>
   <button class="toast-close" type="button" aria-label="Close">&times;</button>
 </div>
@@ -146,8 +156,12 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../data/
   const checkSkills = () => skills[0].setCustomValidity(skills.some((c) => c.checked) ? '' : 'Choose at least one skill.');
   skills.forEach((c) => c.addEventListener('change', checkSkills));
   checkSkills();
+  const sectors = [...form.querySelectorAll<HTMLInputElement>('input[name="sector"]')];
+  const checkSectors = () => sectors[0].setCustomValidity(sectors.some((c) => c.checked) ? '' : 'Choose at least one sector.');
+  sectors.forEach((c) => c.addEventListener('change', checkSectors));
+  checkSectors();
   const stepValid = (n: number) => {
-    for (const el of steps[n].querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')) {
+    for (const el of steps[n].querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select')) {
       if (!el.checkValidity()) {
         el.reportValidity();
         return false;
@@ -164,6 +178,7 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../data/
     const data = new FormData(form);
     const body: Record<string, unknown> = Object.fromEntries(data);
     body.skills = data.getAll('skills');
+    body.sector = data.getAll('sector');
     const label = submit.innerHTML;
     submit.disabled = true;
     submit.textContent = 'Sending...';
@@ -172,6 +187,7 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../data/
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
       checkSkills();
+      checkSectors();
       go(0, false);
       show('Application sent. We will get back to you soon.', 'ok');
     } catch {
@@ -199,9 +215,9 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../data/
   label { display: grid; gap: var(--space-2); align-content: start; font-size: 15px; font-weight: 500; }
   b { color: var(--error); }
   small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-muted); }
-  input:not([type='radio']):not([type='checkbox']), textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--canvas); font: inherit; font-size: 16px; font-weight: 400; }
+  input:not([type='radio']):not([type='checkbox']), textarea, select { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--canvas); font: inherit; font-size: 16px; font-weight: 400; }
   input::placeholder, textarea::placeholder { color: #8791A5; }
-  input:focus, textarea:focus { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 0; }
+  input:focus, textarea:focus, select:focus { border-color: var(--link); outline: 2px solid var(--link); outline-offset: 0; }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--space-3); }
   legend { padding: 0; margin-bottom: var(--space-3); font-size: 15px; font-weight: 500; }
   .choice { display: flex; gap: var(--space-3); align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); cursor: pointer; font-weight: 400; line-height: 1.35; transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease); }
@@ -218,13 +234,16 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../data/
   .btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); padding: 0 24px; min-height: 44px; border-radius: var(--radius-control); font: inherit; font-weight: 600; cursor: pointer; }
   .btn-secondary:hover { border-color: var(--brand); color: var(--brand); }
   .btn:disabled { opacity: 0.6; cursor: default; }
-  .toast { position: fixed; top: var(--space-4); right: var(--space-4); z-index: 100; display: flex; align-items: flex-start; gap: var(--space-3); width: min(360px, calc(100vw - 32px)); padding: var(--space-4); background: var(--canvas); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: var(--radius-control); animation: toast-in var(--slow) var(--ease); }
+  .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; display: grid; justify-items: center; gap: var(--space-4); width: min(380px, calc(100vw - 32px)); padding: 40px var(--space-6) var(--space-6); text-align: center; background: var(--canvas); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 0 0 100vmax rgba(15, 23, 42, 0.45), 0 20px 50px rgba(0, 0, 0, 0.25); animation: toast-in var(--slow) var(--ease); }
   .toast[hidden] { display: none; }
-  .toast[data-state='error'] { border-left-color: var(--error); }
-  .toast-text { flex: 1; margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
-  .toast-close { flex: none; width: 24px; height: 24px; padding: 0; border: 0; background: none; font-size: 22px; line-height: 1; color: var(--ink-muted); cursor: pointer; }
+  .toast-icon { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--ok); color: #fff; }
+  .toast[data-state='error'] .toast-icon { background: var(--error); }
+  .toast .icon-error, .toast[data-state='error'] .icon-ok { display: none; }
+  .toast[data-state='error'] .icon-error { display: block; }
+  .toast-text { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.4; color: var(--ink); }
+  .toast-close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; padding: 0; border: 0; background: none; font-size: 24px; line-height: 1; color: var(--ink-muted); cursor: pointer; }
   .toast-close:hover { color: var(--ink); }
-  @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); } }
   @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
   /* Without JavaScript every step shows and the form submits normally. */
   .form:not(.js) .foot [data-back], .form:not(.js) .foot [data-next] { display: none; }

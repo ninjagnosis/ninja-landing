@@ -39,3 +39,8 @@ export const INFRA = [
   { id: 'yes', title: 'Yes' },
   { id: 'planning', title: 'No (I plan to arrange it)' },
 ];
+
+export const BUSINESS_TYPE = [
+  { id: 'single', title: 'Single (sole proprietorship)' },
+  { id: 'partnership', title: 'Partnership' },
+];
