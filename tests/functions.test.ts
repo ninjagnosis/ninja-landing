@@ -67,14 +67,14 @@ describe('POST /api/subscribe', () => {
 });
 
 describe('POST /api/connect', () => {
-  const application = { email: 'ram@example.com', fullName: 'Ram Adhikari', organisation: 'Everest IT', phone: '+977 9800000000', pan: '601234567', address: 'Ghorahi, Dang', area: 'Dang and Banke', sector: 'it', website: '' };
+  const application = { email: 'ram@example.com', fullName: 'Ram Adhikari', organisation: 'Everest IT', phone: '+977 9800000000', pan: '601234567', address: 'Ghorahi, Dang', area: 'Dang and Banke', sector: 'corporate', network: 'strong', years: '3-5', skills: ['hardware', 'other'], skillsOther: 'CCTV', soldBefore: 'yes', salesDetails: 'ERP to a bank', manpower: '8', supportStaff: '3', infra: 'yes', motivation: 'Target 20 sales', website: '' };
   it('forwards the application to DCM with every answer', async () => {
     const f = vi.fn().mockResolvedValue(new Response('{}'));
     vi.stubGlobal('fetch', f);
     expect((await call(connect, application)).status).toBe(200);
     const sent = JSON.parse(f.mock.calls[0][1].body);
     expect(sent).toMatchObject({ full_name: 'Ram Adhikari', email: 'ram@example.com', phone_number: '+977 9800000000' });
-    for (const v of ['Everest IT', '601234567', 'Ghorahi, Dang', 'Dang and Banke', 'नेटवर्किङ']) expect(sent.message).toContain(v);
+    for (const v of ['Everest IT', '601234567', 'Ghorahi, Dang', 'Dang and Banke', 'Corporate & Retail', 'Networking & Hardware Repair', 'CCTV', 'ERP to a bank', 'Target 20 sales']) expect(sent.message).toContain(v);
   });
   it('rejects missing fields and unknown sectors', async () => {
     vi.stubGlobal('fetch', vi.fn());

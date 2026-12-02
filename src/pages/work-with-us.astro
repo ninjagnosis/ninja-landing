@@ -42,9 +42,9 @@ const icons: Record<string, typeof Landmark> = { eshasan: Landmark, epahichan: S
             </ul>
           </div>
           <div class="panel">
-            <div lang="ne">
-              <h2>सहकार्य तथा सोधपुछ</h2>
-              <p class="intro">फारम भर्न वा साझेदारी सम्बन्धी थप जानकारीका लागि सिधै सम्पर्क गर्नुहोस्।</p>
+            <div>
+              <h2>Partnership enquiries</h2>
+              <p class="intro">To fill in the form or ask about partnerships, contact us directly.</p>
             </div>
             <ul class="items ways">
               <li><Phone size={20} aria-hidden="true" /><a href={CONTACT_PHONE_TEL}>{CONTACT_PHONE_DISPLAY}</a></li>
@@ -60,11 +60,12 @@ const icons: Record<string, typeof Landmark> = { eshasan: Landmark, epahichan: S
 <style>
   /* The title is not shown, but is kept for screen readers, search engines and pnpm check. */
   .hidden-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .section { padding-top: var(--space-7); }
-  .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-7); align-items: start; }
+  .section { padding-top: var(--space-6); padding-bottom: var(--space-8); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
   aside { display: grid; gap: var(--space-5); }
   .panel { background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--space-5); }
-  .main { padding: var(--space-7); }
+  .main { padding: var(--space-6) var(--space-7); }
+  aside { position: sticky; top: var(--space-6); }
   aside h2 { font-size: 1.25rem; margin-bottom: var(--space-2); }
   .intro { font-size: 15px; color: var(--ink-muted); }
   .items { list-style: none; margin: var(--space-4) 0 0; padding: var(--space-5) 0 0; border-top: 1px solid var(--line); display: grid; gap: var(--space-5); }

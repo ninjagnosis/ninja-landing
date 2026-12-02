@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: POST /api/connect
 // The dealer and partner application on /work-with-us. DCM has only name, email,
 // phone and message, so the other answers are written into the message.
-import { SECTORS } from '../../src/data/sectors';
+import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA } from '../../src/data/sectors';
 
 interface Env {
   DCM_API_URL?: string;
@@ -33,8 +33,27 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const pan = str(raw.pan, 20);
   const address = str(raw.address, 200);
   const area = str(raw.area, 200);
-  const sector = SECTORS.find((s) => s.id === raw.sector);
-  if (!EMAIL.test(email) || !fullName || !organisation || !phone || !pan || !address || !area || !sector) {
+  const pick = (list: { id: string; title: string }[], v: unknown) => list.find((o) => o.id === v);
+  const sector = pick(SECTORS, raw.sector);
+  const sectorOther = str(raw.sectorOther, 100);
+  const network = pick(NETWORK, raw.network);
+  const years = pick(YEARS, raw.years);
+  const soldBefore = pick(SOLD_BEFORE, raw.soldBefore);
+  const infra = pick(INFRA, raw.infra);
+  const skillsOther = str(raw.skillsOther, 100);
+  const skillIds = Array.isArray(raw.skills) ? raw.skills : [];
+  const skills = [...SKILLS.filter((s) => skillIds.includes(s.id)).map((s) => s.title), ...(skillIds.includes('other') && skillsOther ? [skillsOther] : [])];
+  const salesDetails = str(raw.salesDetails, 1000);
+  const manpower = str(raw.manpower, 6);
+  const supportStaff = str(raw.supportStaff, 6);
+  const motivation = str(raw.motivation, 1500);
+  const sectorText = raw.sector === 'other' ? sectorOther : sector?.title;
+  const number = /^\d{1,6}$/;
+  if (
+    !EMAIL.test(email) || !fullName || !organisation || !phone || !pan || !address || !area ||
+    !sectorText || !network || !years || !skills.length || !soldBefore || !infra ||
+    !number.test(manpower) || !number.test(supportStaff) || !motivation
+  ) {
     return json({ error: 'Invalid form data' }, 400);
   }
 
@@ -44,11 +63,27 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const message = [
     'Work with us application',
     '',
-    `संस्था / व्यवसायको नाम: ${organisation}`,
-    `व्यवसाय दर्ता / प्यान (PAN/VAT) नम्बर: ${pan}`,
-    `स्थायी / कार्यालय ठेगाना: ${address}`,
-    `कार्यक्षेत्र (प्रदेश वा जिल्लाहरू): ${area}`,
-    `आबद्ध क्षेत्र: ${sector.title}`,
+    '## 1. Personal and organisation details',
+    `Organisation / business name: ${organisation}`,
+    `Business registration / PAN / VAT number: ${pan}`,
+    `Office address (province, district, municipality): ${address}`,
+    '',
+    '## 2. Working area and network',
+    `Geographic area they can work in: ${area}`,
+    `Main sector they work in: ${sectorText}`,
+    `Contacts with decision-makers in target area: ${network.title}`,
+    '',
+    '## 3. Skills and experience',
+    `Time running the business: ${years.title}`,
+    `Main skills in the team: ${skills.join(', ')}`,
+    `Has sold software or IT products before: ${soldBefore.title}`,
+    `Products and organisations sold to: ${salesDetails || 'Not provided'}`,
+    '',
+    '## 4. Manpower, infrastructure and commitment',
+    `Total skilled people: ${manpower}`,
+    `People who can train and support customers: ${supportStaff}`,
+    `Has own office, computers and infrastructure: ${infra.title}`,
+    `Why they want a dealership and 6-month sales target: ${motivation}`,
   ].join('\n');
 
   try {
