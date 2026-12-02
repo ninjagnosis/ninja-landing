@@ -33,6 +33,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const pan = str(raw.pan, 20);
   const address = str(raw.address, 200);
   const businessType = BUSINESS_TYPE.find((o) => o.id === raw.businessType);
+  const partners = str(raw.partners, 2);
   const area = str(raw.area, 200);
   const pick = (list: { id: string; title: string }[], v: unknown) => list.find((o) => o.id === v);
   const sectorIds = Array.isArray(raw.sector) ? raw.sector : [];
@@ -54,7 +55,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   ].join(', ');
   const number = /^\d{1,6}$/;
   if (
-    !EMAIL.test(email) || !fullName || !organisation || !phone || !pan || !address || !businessType || !area ||
+    !EMAIL.test(email) || !fullName || !organisation || !phone || !pan || !address || !businessType || (businessType.id === 'partnership' && !/^([2-9]|[1-9]\d)$/.test(partners)) || !area ||
     !sectorText || !network || !years || !skills.length || !soldBefore || !infra ||
     !number.test(manpower) || !number.test(supportStaff) || !motivation
   ) {
@@ -71,6 +72,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     `Organisation / business name: ${organisation}`,
     `Business registration / PAN / VAT number: ${pan}`,
     `Business type: ${businessType.title}`,
+    ...(businessType.id === 'partnership' ? [`Number of partners: ${partners}`] : []),
     `Office address (province, district, municipality): ${address}`,
     '',
     '## 2. Working area and network',

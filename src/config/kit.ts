@@ -67,9 +67,8 @@ export const kit: SiteKit = {
       { href: '/blog', label: 'Blog' },
       { href: '/careers', label: 'Careers' },
       { href: '/contact', label: 'Contact' },
-      { href: '/work-with-us', label: 'Work with us' },
     ],
-    action: { href: '/contact', label: 'Contact us' },
+    action: { href: '/work-with-us', label: 'Work with us' },
     mobileLinks: [
       { href: '/locations', label: 'Locations' },
       { href: '/privacy', label: 'Privacy' },

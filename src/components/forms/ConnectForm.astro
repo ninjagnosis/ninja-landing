@@ -28,6 +28,7 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA, BUSINESS_TYPE } fr
       {BUSINESS_TYPE.map((b) => <option value={b.id}>{b.title}</option>)}
     </select>
   </label>
+  <label data-partners hidden><span>How many partners are there? <b>*</b></span><input name="partners" type="number" min="2" max="99" inputmode="numeric" placeholder="e.g. 2" /></label>
 
     </div>
   <div class="step" data-step="1">
@@ -156,6 +157,17 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA, BUSINESS_TYPE } fr
   const checkSkills = () => skills[0].setCustomValidity(skills.some((c) => c.checked) ? '' : 'Choose at least one skill.');
   skills.forEach((c) => c.addEventListener('change', checkSkills));
   checkSkills();
+  const typeSelect = form.querySelector<HTMLSelectElement>('select[name="businessType"]')!;
+  const partnersBox = form.querySelector<HTMLElement>('[data-partners]')!;
+  const partnersInput = partnersBox.querySelector<HTMLInputElement>('input')!;
+  const syncPartners = () => {
+    const on = typeSelect.value === 'partnership';
+    partnersBox.hidden = !on;
+    partnersInput.required = on;
+    if (!on) partnersInput.value = '';
+  };
+  typeSelect.addEventListener('change', syncPartners);
+  syncPartners();
   const sectors = [...form.querySelectorAll<HTMLInputElement>('input[name="sector"]')];
   const checkSectors = () => sectors[0].setCustomValidity(sectors.some((c) => c.checked) ? '' : 'Choose at least one sector.');
   sectors.forEach((c) => c.addEventListener('change', checkSectors));
@@ -188,6 +200,7 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA, BUSINESS_TYPE } fr
       form.reset();
       checkSkills();
       checkSectors();
+      syncPartners();
       go(0, false);
       show('Application sent. We will get back to you soon.', 'ok');
     } catch {
@@ -212,6 +225,7 @@ import { SECTORS, NETWORK, YEARS, SKILLS, SOLD_BEFORE, INFRA, BUSINESS_TYPE } fr
   h2 { margin: 0; font-size: 1.5rem; line-height: 1.25; }
   .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
   .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  label[hidden] { display: none; }
   label { display: grid; gap: var(--space-2); align-content: start; font-size: 15px; font-weight: 500; }
   b { color: var(--error); }
   small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-muted); }
