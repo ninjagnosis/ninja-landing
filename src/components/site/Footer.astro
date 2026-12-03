@@ -1,6 +1,6 @@
 ---
 import { footerColumns } from '../../data/nav';
-import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, LLC_ADDRESS, NEPAL_LINE, SITE_NAME, CERTIFIED_LINE } from '../../config/site';
+import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, HOTLINE_DISPLAY, HOTLINE_TEL, LLC_ADDRESS, NEPAL_LINE, SITE_NAME, CERTIFIED_LINE } from '../../config/site';
 ---
 <footer class="site-footer">
   <div class="wrap">
@@ -12,6 +12,7 @@ import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, LLC_ADDRESS, N
         </a>
         <p class="contact">
           <a href={CONTACT_PHONE_TEL}>{CONTACT_PHONE_DISPLAY}</a><br />
+          Hotline: <a href={HOTLINE_TEL}>{HOTLINE_DISPLAY}</a><br />
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><br />
           <span class="muted">{SITE_NAME}, {LLC_ADDRESS}</span>
         </p>

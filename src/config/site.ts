@@ -8,6 +8,8 @@ export const CONTACT_EMAIL = 'info@ninjainfosys.com';
 export const CONTACT_PHONE_DISPLAY = '+977 985-1343348';
 export const CONTACT_PHONE_TEL = 'tel:+9779851343348';
 export const CONTACT_PHONE_JSONLD = '+977-9851343348';
+export const HOTLINE_DISPLAY = '01-5971548';
+export const HOTLINE_TEL = 'tel:+97715971548';
 
 /** The company the site is about. */
 export const LLC = {

@@ -1,14 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import Phone from '@lucide/astro/icons/phone';
+import Headset from '@lucide/astro/icons/headset';
 import Mail from '@lucide/astro/icons/mail';
 import MapPin from '@lucide/astro/icons/map-pin';
 import ContactForm from '../components/forms/ContactForm.astro';
-import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, LLC_ADDRESS, NEPAL_LINE, SITE_NAME } from '../config/site';
+import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, HOTLINE_DISPLAY, HOTLINE_TEL, LLC_ADDRESS, NEPAL_LINE, SITE_NAME } from '../config/site';
 import { breadcrumbJsonLd } from '../lib/seo';
 
 const ways = [
   { Icon: Phone, label: 'Phone', value: CONTACT_PHONE_DISPLAY, href: CONTACT_PHONE_TEL },
+  { Icon: Headset, label: 'Hotline', value: HOTLINE_DISPLAY, href: HOTLINE_TEL },
   { Icon: Mail, label: 'Email', value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
   { Icon: MapPin, label: 'Address', value: LLC_ADDRESS, href: undefined },
 ];
@@ -39,7 +41,7 @@ const ways = [
 
 <style>
   h1 { margin-bottom: var(--space-7); }
-  .ways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); border-block: 1px solid var(--line); padding-block: var(--space-6); }
+  .ways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); border-block: 1px solid var(--line); padding-block: var(--space-6); }
   .ways li { display: flex; gap: var(--space-4); align-items: flex-start; }
   .ways :global(svg) { color: var(--link); margin-top: 4px; flex: none; }
   .label { font-size: 14px; }
